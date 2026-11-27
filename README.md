@@ -96,6 +96,8 @@
 
 目前提供 macOS（Apple Silicon）与 Windows x64 构建。解压后直接运行即可，**发布包已内置 ffmpeg，无需另外安装**。
 
+Releases 中同时提供单独的 `ffmpeg`（macOS）与 `ffmpeg.exe`（Windows）资产，供从源码构建时下载使用。
+
 - macOS：如果系统提示「无法验证开发者」，右键点击应用选择「打开」，或在终端执行：
 
   ```bash
@@ -121,7 +123,9 @@
 
 ### 准备 ffmpeg
 
-ffmpeg 会在编译时通过 `go:embed` 打进二进制，缺少文件会直接编译失败。由于体积较大（macOS 约 45 MB，Windows 约 137 MB），**ffmpeg 二进制不纳入源码仓库，仅随发布包分发**，从源码构建时需要自行准备：
+ffmpeg 会在编译时通过 `go:embed` 打进二进制，缺少文件会直接编译失败。由于体积较大（macOS 约 45 MB，Windows 约 137 MB），**ffmpeg 二进制不纳入源码仓库**，而是作为单独的资产放在 [Releases](../../releases) 中。
+
+最省事的方式是直接从 Releases 下载 `ffmpeg`（macOS）或 `ffmpeg.exe`（Windows），放入 `bin/` 即可。也可以使用下面的方式：
 
 ```bash
 # macOS：从 Homebrew 复制（也可使用其它来源）
@@ -136,7 +140,7 @@ mkdir bin
 copy ffmpeg.exe bin\ffmpeg.exe
 ```
 
-- Windows 版 ffmpeg 可从 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) 或 [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases) 获取。
+- Windows 版 ffmpeg 也可从 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) 或 [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases) 获取。
 - Linux 没有内置 ffmpeg，编译不依赖 `bin/`，运行时从 `PATH` 查找 `ffmpeg`。
 
 目录结构应为：
@@ -204,7 +208,7 @@ B 站对短时间内的并发请求比较敏感。可以降低「并发数」、
 
 **构建时报 `pattern bin/ffmpeg: no matching files found`**
 
-`go:embed` 找不到 ffmpeg。按「准备 ffmpeg」一节把文件放到 `bin/` 下，macOS 还需确认可执行权限。
+`go:embed` 找不到 ffmpeg。按「准备 ffmpeg」一节，从 [Releases](../../releases) 下载 `ffmpeg` / `ffmpeg.exe`（或使用其它来源）放到 `bin/` 下，macOS 还需确认可执行权限。
 
 **设置页显示 ffmpeg 不可用**
 
