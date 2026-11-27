@@ -125,7 +125,7 @@ Releases 中同时提供单独的 `ffmpeg`（macOS）与 `ffmpeg.exe`（Windows�
 
 ffmpeg 会在编译时通过 `go:embed` 打进二进制，缺少文件会直接编译失败。由于体积较大（macOS 约 45 MB，Windows 约 137 MB），**ffmpeg 二进制不纳入源码仓库**，而是作为单独的资产放在 [Releases](../../releases) 中。
 
-最省事的方式是直接从 Releases 下载 `ffmpeg`（macOS）或 `ffmpeg.exe`（Windows），放入 `bin/` 即可。也可以使用下面的方式：
+可以直接从 Releases 下载 `ffmpeg`（macOS）或 `ffmpeg.exe`（Windows），放入 `bin/` 即可。也可以使用下面的方式：
 
 ```bash
 # macOS：从 Homebrew 复制（也可使用其它来源）
@@ -141,7 +141,6 @@ copy ffmpeg.exe bin\ffmpeg.exe
 ```
 
 - Windows 版 ffmpeg 也可从 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) 或 [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases) 获取。
-- Linux 没有内置 ffmpeg，编译不依赖 `bin/`，运行时从 `PATH` 查找 `ffmpeg`。
 
 目录结构应为：
 
