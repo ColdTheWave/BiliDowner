@@ -1,0 +1,18 @@
+# Wails bin directory
+build/bin
+# Wails Windows NSIS support files
+build/windows/installer/wails_tools.nsh
+build/windows/installer/tmp/
+
+# IDEs
+.idea
+.vscode
+
+# macOS
+.DS_Store
+
+# 构建时通过 go:embed 打进二进制的 ffmpeg，体积过大不入库；发布包已内置
+/bin/
+
+# The black hole that is...
+node_modules

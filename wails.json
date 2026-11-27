@@ -1,0 +1,10 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "bilidowner",
+  "outputfilename": "bilidowner",
+  "wailsjsdir": "./frontend",
+  "author": {
+    "name": "",
+    "email": ""
+  }
+}

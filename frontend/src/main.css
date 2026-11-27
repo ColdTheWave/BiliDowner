@@ -1,0 +1,1058 @@
+:root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f6f7f9;
+    --surface-3: #eef0f3;
+    --border: #eceef1;
+    --border-strong: #dcdfe4;
+    --text: #1f2329;
+    --text-muted: #8a8f99;
+    --primary: #17b26a;
+    --primary-weak: #e6f7ef;
+    --danger: #f5566e;
+    --danger-weak: #fdeaed;
+    --info: #3b82f6;
+    --info-weak: #eaf2ff;
+    --radius: 8px;
+    --radius-lg: 10px;
+    --radius-full: 999px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+:root[data-theme="dark"] {
+    --bg: #16181d;
+    --surface: #1c1f26;
+    --surface-2: #23272f;
+    --surface-3: #2b3039;
+    --border: #2b3039;
+    --border-strong: #3a414d;
+    --text: #e7e9ec;
+    --text-muted: #8b93a1;
+    --primary: #2ec27e;
+    --primary-weak: #14322a;
+    --danger: #f4677c;
+    --danger-weak: #3a1f25;
+    --info: #5b9bff;
+    --info-weak: #16283f;
+    --shadow: none;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    /* 前面几个是 macOS 的字体，Segoe UI / 微软雅黑是 Windows 的。
+       西文取列表里第一个命中的，中日韩字由浏览器自己往后找有对应字形的字体。 */
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", "PingFang SC",
+        "Microsoft YaHei UI", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    overflow: hidden;
+}
+
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* macOS 上 Wails 隐藏了标题栏，这里补一条可拖拽区域，
+   高度要让开左上角那三个红绿灯按钮，否则左侧图标栏会顶到它们。 */
+.titlebar {
+    flex: 0 0 auto;
+    height: 42px;
+}
+
+/* Windows / Linux 上是系统原生标题栏，再补一条拖拽区就成了双层标题栏，收掉。 */
+html[data-os="windows"] .titlebar,
+html[data-os="linux"] .titlebar {
+    height: 0;
+}
+
+.body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* ---------- 左侧图标栏 ---------- */
+
+.rail {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 64px;
+    padding: 4px 0 14px;
+    border-right: 1px solid var(--border);
+}
+
+.rail-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.rail-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.rail-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.rail-btn.is-active {
+    background: var(--primary-weak);
+    color: var(--primary);
+}
+
+/* 图标上的小红点，用来提示有正在下载的任务 */
+.rail-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: var(--radius-full);
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-style: normal;
+    line-height: 15px;
+    text-align: center;
+}
+
+/* ---------- 内容区 ---------- */
+
+.content {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.page {
+    display: none;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.page.is-active {
+    display: block;
+}
+
+/* 解析页：内容整体居中偏上，输入框按比例放大 */
+.parse {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-height: 100%;
+    padding: 72px 32px 32px;
+}
+
+.parse-field {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 620px;
+}
+
+.parse-input {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.parse-field input {
+    flex: 1 1 auto;
+    /* 右边留出清空按钮的位置 */
+    padding: 0 38px 0 16px;
+    height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    user-select: text;
+    transition: border-color 0.12s ease;
+}
+
+.parse-field input:focus {
+    border-color: var(--primary);
+}
+
+/* 输入框内的清空按钮 */
+.field-clear {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.field-clear:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.parse > .hint {
+    width: 100%;
+    max-width: 620px;
+    text-align: left;
+}
+
+/* ---------- 解析结果勾选 ---------- */
+
+.pick {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 620px;
+    margin-top: 6px;
+}
+
+.pick-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+}
+
+.pick-count {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* 收起 / 展开列表的箭头 */
+.pick-toggle {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.pick-toggle:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.pick-toggle svg {
+    transition: transform 0.15s ease;
+}
+
+.pick-toggle.is-collapsed svg {
+    transform: rotate(-90deg);
+}
+
+.pick-list {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+/* 一行就是「勾选框 + 标题」，没有缩略图，参考图里就是这么排的 */
+.pick-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.pick-item:last-child {
+    border-bottom: none;
+}
+
+.pick-item:hover {
+    background: var(--surface-2);
+}
+
+.pick-item.is-on {
+    background: var(--primary-weak);
+    color: var(--primary);
+}
+
+.pick-item input {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.pick-title {
+    flex: 1 1 auto;
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.pick-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+}
+
+.pick-list .hint,
+.pick-empty {
+    padding: 18px 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* 分组切换：合集 / 系列 / 收藏夹 */
+.folder-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 10px;
+}
+
+.folder-tab {
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.folder-tab:hover {
+    color: var(--text);
+}
+
+.folder-tab.is-on {
+    border-color: var(--primary);
+    background: var(--primary-weak);
+    color: var(--primary);
+}
+
+/* ---------- 下载列表页 ---------- */
+
+.tabs {
+    display: flex;
+    gap: 22px;
+    padding: 8px 24px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.tab {
+    position: relative;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tab em {
+    color: inherit;
+    font-style: normal;
+}
+
+.tab.is-active {
+    color: var(--primary);
+}
+
+.tab.is-active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--primary);
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    /* 固定高度 = 按钮 30px + 上下各 14px 内边距。
+       下载中那页不放按钮，但这条要占住同样的高度，否则空状态会比待下载页高出一截 */
+    min-height: 58px;
+}
+
+.toolbar-set {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 工具栏按钮做成胶囊形，颜色区分用途：蓝=路径/次要动作，绿=开始下载，红=清空 */
+.toolbar .btn {
+    height: 30px;
+    padding: 0 16px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+}
+
+/* 存储目录可能很长，留出上限并省略，避免把后面的按钮挤出可视区 */
+#dirBtn {
+    max-width: 360px;
+}
+
+#dirLabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.list {
+    padding: 0 24px 24px;
+}
+
+.empty {
+    padding: 72px 24px;
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ---------- 条目卡片 ---------- */
+
+.card {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.card + .card {
+    margin-top: 10px;
+}
+
+.card-thumb {
+    flex: 0 0 auto;
+    width: 132px;
+    height: 76px;
+    border-radius: 6px;
+    background: var(--surface-3);
+    object-fit: cover;
+}
+
+.card-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.card-title {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.card-facts {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.card-desc {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.card-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.card-foot .label {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.grow {
+    flex: 1 1 auto;
+}
+
+/* 下拉框允许被压缩，否则窄窗口下整行会溢出把按钮挤出去 */
+.card-foot select {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.card-foot .grow {
+    flex: 1 1 auto;
+}
+
+/* 音质标签，紧跟在画质下拉后面。
+   文案很短且有上界，所以固定宽度不参与收缩——需要让位时交给下拉框去缩。 */
+.card-audio {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.card-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.card-close:hover {
+    background: var(--danger-weak);
+    color: var(--danger);
+}
+
+.card-bar {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+    overflow: hidden;
+}
+
+.card-bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    transition: width 0.2s ease;
+}
+
+.card-error {
+    color: var(--danger);
+    font-size: 12px;
+    line-height: 1.5;
+    word-break: break-all;
+}
+
+/* 已下载卡片的图标按钮 */
+.icon-btn {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.icon-btn.is-danger:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.btn.lg {
+    height: 44px;
+    padding: 0 26px;
+    font-size: 14px;
+}
+
+.btn.sm {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+.btn.primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn.primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+.btn.danger {
+    background: var(--danger);
+    color: #fff;
+}
+
+.btn.danger:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+/* 蓝色实心：参考图里的「自定义批量」那种主色块 */
+.btn.info {
+    background: var(--info);
+    color: #fff;
+}
+
+.btn.info:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+/* 蓝色描边：底色留白，用在「存储：路径」这类展示型按钮上 */
+.btn.outline-info {
+    border-color: var(--info);
+    background: transparent;
+    color: var(--info);
+}
+
+.btn.outline-info:hover:not(:disabled) {
+    background: var(--info-weak);
+}
+
+.btn.ghost {
+    border-color: var(--border-strong);
+    background: transparent;
+    color: var(--text);
+}
+
+.btn.ghost:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* ---------- 表单控件 ---------- */
+
+input[type="text"] {
+    min-width: 0;
+    padding: 0 12px;
+    height: 32px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    user-select: text;
+    transition: border-color 0.12s ease;
+}
+
+input[type="text"]:focus {
+    border-color: var(--primary);
+}
+
+input[type="text"]::placeholder {
+    color: var(--text-muted);
+}
+
+select {
+    height: 32px;
+    padding: 0 26px 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface) no-repeat right 8px center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4l3 3 3-3' fill='none' stroke='%238a8f99' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+}
+
+select:focus {
+    border-color: var(--primary);
+}
+
+.hint {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.hint.is-success {
+    color: var(--primary);
+}
+
+.hint.is-error {
+    color: var(--danger);
+}
+
+.status {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.status.is-ok {
+    color: var(--primary);
+}
+
+.status.is-error {
+    color: var(--danger);
+}
+
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+/* ---------- 设置页 / 工具箱页 ---------- */
+
+.form {
+    max-width: 860px;
+    padding: 16px 24px 40px;
+}
+
+.form .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.form .row-label {
+    flex: 0 0 auto;
+    width: 88px;
+    padding-top: 6px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.form .row-control {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.form .row-control.column {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* 纯文本行（如 FFmpeg）：标签的 6px 上边距本来是为了对齐 32px 高的输入框，
+   这行没有输入框，留着反而让右侧文本偏高，改成整行垂直居中 */
+.form .row.is-plain {
+    align-items: center;
+}
+
+.form .row.is-plain .row-label {
+    padding-top: 0;
+}
+
+/* 保存按钮行：和上面最后一项拉开一点距离 */
+.form .row.is-actions {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+.form .row-control input[type="text"] {
+    flex: 1 1 auto;
+}
+
+.form .row-control.radios {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding-top: 6px;
+}
+
+.radios label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.radios label.is-on {
+    color: var(--primary);
+}
+
+.radios input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+/* 命名变量：点一下就插进输入框 */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    height: 24px;
+    padding: 0 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* ---------- 账号 ---------- */
+
+.avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+    object-fit: cover;
+}
+
+.account-name {
+    font-size: 13px;
+}
+
+/* ---------- 弹窗 ---------- */
+
+dialog {
+    width: 300px;
+    /* 全局的 * { margin: 0 } 会盖掉 dialog 默认的 margin: auto，这里必须显式恢复居中 */
+    margin: auto;
+    padding: 20px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+dialog h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+#loginStatus {
+    margin-top: 10px;
+    text-align: center;
+}
+
+/* 下载内容面板比扫码弹窗宽：条目名比较长，300px 会把文字挤成两行 */
+#contentDialog {
+    width: 360px;
+}
+
+/* 竖排勾选列表 */
+.option-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.option-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 8px;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.option-row:hover {
+    background: var(--surface-2);
+}
+
+.option-row.is-on {
+    color: var(--primary);
+}
+
+.option-row input {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+#contentHint {
+    margin-top: 10px;
+}
+
+#loginDialog .dialog-actions {
+    justify-content: center;
+}
+
+.qr-box {
+    display: grid;
+    place-items: center;
+    width: 200px;
+    height: 200px;
+    margin: 14px auto 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+}
+
+.qr-box img {
+    width: 184px;
+    height: 184px;
+}
+
+/* ---------- 滚动条 ---------- */
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--radius-full);
+    background: var(--border-strong);
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+    background-clip: content-box;
+}
+
+/* 这个类必须放在最后：它要能盖掉前面同优先级的 display 声明 */
+.hidden {
+    display: none !important;
+}
