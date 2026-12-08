@@ -545,8 +545,9 @@ func TestHistoryRoundTrip(t *testing.T) {
 		State:    StateDone,
 		URL:      testVideoURL,
 		Bvid:     "BV1GJ411x7h7",
-		Title:    "测试视频",
-		CoverRaw: "https://example.com/cover.jpg",
+		Title: "测试视频",
+		// B 站接口给的原图地址多是 http://，webview 会拦掉，历史里必须转成 https
+		CoverRaw: "http://i0.hdslb.com/bfs/archive/cover.jpg",
 		Owner:    "测试 UP",
 		Duration: 213,
 	}
@@ -575,6 +576,9 @@ func TestHistoryRoundTrip(t *testing.T) {
 	if records[0].FileSize != 10 {
 		t.Errorf("应当记录文件大小 10，实际 %d", records[0].FileSize)
 	}
+	if !strings.HasPrefix(records[0].Cover, "https://") {
+		t.Errorf("历史里应当存 https 封面，实际 %q", records[0].Cover)
+	}
 
 	// 模拟重启：新建服务并加载历史
 	fresh := New()
@@ -590,6 +594,13 @@ func TestHistoryRoundTrip(t *testing.T) {
 	}
 	if items[0].HistoryID != historyID {
 		t.Errorf("回显条目的 HistoryID 应当是 %q，实际 %q", historyID, items[0].HistoryID)
+	}
+	// 历史回显的封面必须是 https 缩略图，否则 webview 拦 http 会显示空白
+	if !strings.HasPrefix(items[0].Cover, "https://") || !strings.Contains(items[0].Cover, "@320w_180h_1c.webp") {
+		t.Errorf("回显的封面应当是 https 缩略图，实际 %q", items[0].Cover)
+	}
+	if !strings.HasPrefix(items[0].CoverRaw, "https://") {
+		t.Errorf("回显的原图地址也应当是 https，实际 %q", items[0].CoverRaw)
 	}
 
 	// 移除条目时应当连历史一起删掉

@@ -255,6 +255,10 @@ func (s *Service) loadHistory() {
 		if _, ok := s.items[record.ID]; ok {
 			continue
 		}
+		// 历史库里存的是原图地址，早期记录还是 http://。
+		// webview 会拦掉 http 子资源（封面变成空白），所以这里统一转成 https，
+		// 顺便换成缩略图——原图动辄几百 KB，列表里没必要全尺寸拉。
+		coverRaw := bilibili.ThumbURL(record.Cover, 0, 0)
 		s.items[record.ID] = &Item{
 			ID:         record.ID,
 			HistoryID:  record.ID,
@@ -263,8 +267,8 @@ func (s *Service) loadHistory() {
 			URL:        record.URL,
 			Bvid:       record.Bvid,
 			Title:      record.Title,
-			Cover:      record.Cover,
-			CoverRaw:   record.Cover,
+			Cover:      bilibili.ThumbURL(coverRaw, 320, 180),
+			CoverRaw:   coverRaw,
 			Owner:      record.Owner,
 			Duration:   record.Duration,
 			FilePath:   record.FilePath,
@@ -628,8 +632,9 @@ func (s *Service) saveHistory(id, path string) {
 			ID:       fmt.Sprintf("h%d", time.Now().UnixNano()),
 			Bvid:     item.Bvid,
 			URL:      item.URL,
-			Title:    item.Title,
-			Cover:    item.CoverRaw,
+			Title: item.Title,
+			// 统一存 https：B 站接口给的原图地址多是 http://，读历史时会被 webview 拦
+			Cover:    bilibili.ThumbURL(item.CoverRaw, 0, 0),
 			Owner:    item.Owner,
 			Duration: item.Duration,
 			FilePath: path,
