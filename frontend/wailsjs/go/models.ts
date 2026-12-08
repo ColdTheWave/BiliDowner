@@ -196,6 +196,7 @@ export namespace service {
 	    state: string;
 	    url: string;
 	    bvid: string;
+	    aid: number;
 	    title: string;
 	    cover: string;
 	    coverRaw: string;
@@ -228,6 +229,7 @@ export namespace service {
 	        this.state = source["state"];
 	        this.url = source["url"];
 	        this.bvid = source["bvid"];
+	        this.aid = source["aid"];
 	        this.title = source["title"];
 	        this.cover = source["cover"];
 	        this.coverRaw = source["coverRaw"];

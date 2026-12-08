@@ -4,7 +4,10 @@
   "outputfilename": "bilidowner",
   "wailsjsdir": "./frontend",
   "author": {
-    "name": "",
-    "email": ""
+    "name": "ColdTheWave",
+    "email": "181578715+ColdTheWave@users.noreply.github.com"
+  },
+  "info": {
+    "productVersion": "1.0.1"
   }
 }
